@@ -1,20 +1,25 @@
-use std::process::ExitCode;
+use std::path::PathBuf;
 
-use cleanerd::database;
+use clap::Parser;
+use cleanerd::database::{self};
+
+#[derive(Debug, clap::Parser)]
+struct CliArguments {
+    #[arg(long)]
+    paths: Option<Vec<PathBuf>>,
+
+    #[arg(long)]
+    scan: bool,
+}
 
 #[tokio::main]
-async fn main() -> ExitCode {
+async fn main() -> anyhow::Result<()> {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
-    match database::init() {
-        Ok(database_path) => log::info!(
-            "Susccesfully connected to database -> {}",
-            database_path.to_string_lossy()
-        ),
-        Err(error) => {
-            log::error!("Database init error -> {error}");
-            return ExitCode::FAILURE;
-        }
-    }
+    let args = CliArguments::parse();
 
-    ExitCode::SUCCESS
+    let connection_task = tokio::task::spawn_blocking(database::init);
+
+    let conn = connection_task.await??;
+
+    Ok(())
 }

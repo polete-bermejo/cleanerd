@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 use anyhow::{Result, anyhow};
 use rusqlite::Connection;
 use thiserror::Error;
@@ -8,7 +6,7 @@ pub mod entities;
 
 const DATABASE_FILE: &str = "cleanerd.db";
 
-pub fn init() -> Result<PathBuf> {
+pub fn init() -> Result<Connection> {
     let Some(config_folder) = dirs::data_dir().map(|i| i.join(env!("CARGO_CRATE_NAME"))) else {
         return Err(anyhow!(DatabaseError::ConfigPath));
     };
@@ -22,7 +20,8 @@ pub fn init() -> Result<PathBuf> {
         size INTEGER
     );";
     conn.execute_batch(query)?;
-    Ok(database_path)
+    log::info!("Connection to database done correctly");
+    Ok(conn)
 }
 
 #[derive(Debug, Error)]
