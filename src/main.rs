@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use clap::Parser;
-use cleanerd::database::{self};
+use cleanerd::database::{self, service::Service};
 
 #[derive(Debug, clap::Parser)]
 struct CliArguments {
@@ -19,7 +19,7 @@ async fn main() -> anyhow::Result<()> {
 
     let connection_task = tokio::task::spawn_blocking(database::init);
 
-    let conn = connection_task.await??;
+    let mut service = Service::new(connection_task.await??);
 
     Ok(())
 }

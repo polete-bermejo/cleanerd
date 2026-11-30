@@ -2,7 +2,9 @@ use anyhow::{Result, anyhow};
 use rusqlite::Connection;
 use thiserror::Error;
 
-pub mod entities;
+mod dao;
+pub mod model;
+pub mod service;
 
 const DATABASE_FILE: &str = "cleanerd.db";
 
@@ -15,9 +17,9 @@ pub fn init() -> Result<Connection> {
     let conn = Connection::open(&database_path)?;
     let query = "CREATE TABLE IF NOT EXISTS files (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        path TEXT NOT NULL UNIQUE,
+        path BLOB NOT NULL UNIQUE,
         hash BLOB,
-        size INTEGER
+        size INTEGER NOT NULL
     );";
     conn.execute_batch(query)?;
     log::info!("Connection to database done correctly");
