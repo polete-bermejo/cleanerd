@@ -60,5 +60,12 @@ async fn scan_path(path: PathBuf, get_hidden: bool) -> anyhow::Result<()> {
 
     let mut service = Service::new(connection_task.await??);
 
+    let _insertion_task = tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
+        for i in files {
+            service.insert(i)?;
+        }
+        Ok(())
+    });
+
     Ok(())
 }
